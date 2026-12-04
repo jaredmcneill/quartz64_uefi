@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * Devicetree shipped with the UEFI firmware for the Hinlink H68K.
+ *
+ * This is the mainline Linux rk3568-hinlink-h68k.dts (see
+ * scripts/build-h68k-dtb.sh for the exact Linux release) with one
+ * addition: nodes for the two on-board RTL8125B 2.5GbE NICs behind
+ * PCIe3x2 ("LAN A") and PCIe3x1 ("LAN B"), referenced by
+ * /aliases/ethernet2 and ethernet3.
+ *
+ * The RTL8125B chips on this board have no MAC address programmed. With
+ * these nodes in place FdtDxe stores a stable local-mac-address for them
+ * (derived from the SoC OTP, like the GMAC addresses), which Linux r8169
+ * uses instead of a random address. The PCI unit addresses follow the
+ * bus-range of each controller in rk3568.dtsi.
+ */
+
+#include "rk3568-hinlink-h68k.dts"
+
+/ {
+	aliases {
+		ethernet2 = &pcie_eth_a;
+		ethernet3 = &pcie_eth_b;
+	};
+};
+
+&pcie3x2 {
+	pcie@0,0 {
+		reg = <0x00200000 0 0 0 0>;
+		#address-cells = <3>;
+		#size-cells = <2>;
+		ranges;
+		device_type = "pci";
+		bus-range = <0x20 0x2f>;
+
+		pcie_eth_a: ethernet@0,0 {
+			compatible = "pci10ec,8125";
+			reg = <0x00210000 0 0 0 0>;
+		};
+	};
+};
+
+&pcie3x1 {
+	pcie@0,0 {
+		reg = <0x00100000 0 0 0 0>;
+		#address-cells = <3>;
+		#size-cells = <2>;
+		ranges;
+		device_type = "pci";
+		bus-range = <0x10 0x1f>;
+
+		pcie_eth_b: ethernet@0,0 {
+			compatible = "pci10ec,8125";
+			reg = <0x00110000 0 0 0 0>;
+		};
+	};
+};
