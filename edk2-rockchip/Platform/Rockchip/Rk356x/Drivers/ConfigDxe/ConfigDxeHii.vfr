@@ -12,6 +12,10 @@
 #include "ConfigDxeFormSetGuid.h"
 #include <ConfigVars.h>
 
+#ifndef SYSTEM_TABLE_MODE_DEFAULT
+#define SYSTEM_TABLE_MODE_DEFAULT SYSTEM_TABLE_MODE_ACPI
+#endif
+
 //
 // EFI Variable attributes
 //
@@ -63,9 +67,24 @@ formset
             prompt      = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_PROMPT),
             help        = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_HELP),
             flags       = NUMERIC_SIZE_4 | INTERACTIVE | RESET_REQUIRED,
+            //
+            // SYSTEM_TABLE_MODE_DEFAULT lets a board pick the "load defaults"
+            // value; keep it in sync with the PcdSystemTableMode default in
+            // the board DSC.
+            //
+#if SYSTEM_TABLE_MODE_DEFAULT == SYSTEM_TABLE_MODE_BOTH
+            option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_ACPI), value = SYSTEM_TABLE_MODE_ACPI, flags = 0;
+            option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_BOTH), value = SYSTEM_TABLE_MODE_BOTH, flags = DEFAULT;
+            option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_DT), value = SYSTEM_TABLE_MODE_DT, flags = 0;
+#elif SYSTEM_TABLE_MODE_DEFAULT == SYSTEM_TABLE_MODE_DT
+            option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_ACPI), value = SYSTEM_TABLE_MODE_ACPI, flags = 0;
+            option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_BOTH), value = SYSTEM_TABLE_MODE_BOTH, flags = 0;
+            option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_DT), value = SYSTEM_TABLE_MODE_DT, flags = DEFAULT;
+#else
             option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_ACPI), value = SYSTEM_TABLE_MODE_ACPI, flags = DEFAULT;
             option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_BOTH), value = SYSTEM_TABLE_MODE_BOTH, flags = 0;
             option text = STRING_TOKEN(STR_SYSCONFIG_SYSTAB_DT), value = SYSTEM_TABLE_MODE_DT, flags = 0;
+#endif
         endoneof;
 
         oneof varid = CpuClock.Clock,
