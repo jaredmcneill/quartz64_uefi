@@ -8,6 +8,16 @@
 
 #include <IndustryStandard/Acpi60.h>
 
+//
+// Boards whose PHYs add the RGMII clock delays (and whose MAC delay lines are
+// therefore left disabled by the firmware) define GMAC_RGMII_ID.
+//
+#ifdef GMAC_RGMII_ID
+#define GMAC_PHY_MODE "rgmii-id"
+#else
+#define GMAC_PHY_MODE "rgmii"
+#endif
+
 // Gigabit Media Access Controller (GMAC0)
 Device (MAC0) {
     Name (_HID, "PRP0001")
@@ -23,7 +33,7 @@ Device (MAC0) {
             Package () { "snps,mixed-burst", 1 },
             Package () { "snps,tso", 1 },
             Package () { "snps,axi-config", "AXIC" },
-            Package () { "phy-mode", "rgmii" },
+            Package () { "phy-mode", GMAC_PHY_MODE },
         }
     })
 
@@ -60,7 +70,7 @@ Device (MAC1) {
             Package () { "snps,mixed-burst", 1 },
             Package () { "snps,tso", 1 },
             Package () { "snps,axi-config", "AXIC" },
-            Package () { "phy-mode", "rgmii" },
+            Package () { "phy-mode", GMAC_PHY_MODE },
         }
     })
 
