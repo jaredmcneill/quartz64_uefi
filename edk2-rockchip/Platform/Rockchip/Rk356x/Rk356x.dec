@@ -21,6 +21,7 @@
 [Guids]
   gRk356xEventResetGuid = {0x932EC83F, 0x31DB, 0x11E6, {0x9F, 0xD3, 0x63, 0xB4, 0xB4, 0xE4, 0xD4, 0xB4}}
   gConfigDxeFormSetGuid = {0xCD7CC258, 0x31DB, 0x22E6, {0x9F, 0x22, 0x63, 0xB0, 0xB8, 0xEE, 0xD6, 0xB5}}
+  gWiFiNvramVariableGuid = {0x74b00bd9, 0x805a, 0x4d61, {0xb5, 0x1f, 0x43, 0x26, 0x81, 0x23, 0xd1, 0x13}}
 
 [PcdsFixedAtBuild.common]
   gRk356xTokenSpaceGuid.PcdFdtBaseAddress|0x00C00000|UINT64|0x00000001
@@ -56,6 +57,7 @@
   gRk356xTokenSpaceGuid.PcdFanGpioBank|0xFF|UINT8|0x00003001
   gRk356xTokenSpaceGuid.PcdFanGpioPin|0xFF|UINT8|0x00003002
   gRk356xTokenSpaceGuid.PcdFanGpioActiveHigh|TRUE|BOOLEAN|0x00003003
+  gRk356xTokenSpaceGuid.PcdWiFiNvram|NULL|VOID*|0x77696669
 
 [PcdsFixedAtBuild, PcdsPatchableInModule, PcdsDynamic, PcdsDynamicEx]
   gRk356xTokenSpaceGuid.PcdPlatformResetDelay|0|UINT32|0x00004000

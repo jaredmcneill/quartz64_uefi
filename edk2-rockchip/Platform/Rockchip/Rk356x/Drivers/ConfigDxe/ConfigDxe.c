@@ -11,6 +11,7 @@
 #include <Uefi.h>
 
 #include <Library/AcpiLib.h>
+#include <Library/BaseLib.h>
 #include <Library/DebugLib.h>
 #include <Library/DevicePathLib.h>
 #include <Library/DxeServicesLib.h>
@@ -34,6 +35,8 @@
 #define FAN_GPIO_BANK             FixedPcdGet8 (PcdFanGpioBank)
 #define FAN_GPIO_PIN              FixedPcdGet8 (PcdFanGpioPin)
 #define FAN_GPIO_ENABLE_VALUE     FixedPcdGetBool (PcdFanGpioActiveHigh)
+#define WIFI_NVRAM                FixedPcdGetPtr (PcdWiFiNvram)
+#define WIFI_NVRAM_VARNAME        L"nvram"
 
 extern UINT8 ConfigDxeHiiBin[];
 extern UINT8 ConfigDxeStrings[];
@@ -403,6 +406,28 @@ RemoveTables (
 }
 
 
+STATIC VOID
+InstallWiFiNVRAM (
+  VOID
+  )
+{
+  if (WIFI_NVRAM != NULL) {
+    EFI_STATUS Status;
+
+    Status = gRT->SetVariable (
+                    WIFI_NVRAM_VARNAME,
+                    &gWiFiNvramVariableGuid,
+                    EFI_VARIABLE_NON_VOLATILE | EFI_VARIABLE_BOOTSERVICE_ACCESS | EFI_VARIABLE_RUNTIME_ACCESS,
+                    AsciiStrSize (WIFI_NVRAM),
+                    (VOID *)WIFI_NVRAM
+                    );
+    if (EFI_ERROR (Status)) {
+      DEBUG ((DEBUG_ERROR, "Failed to install Wi-Fi NVRAM variable: %r\n", Status));
+    }
+  }
+}
+
+
 EFI_STATUS
 EFIAPI
 ConfigInitialize (
@@ -419,6 +444,8 @@ ConfigInitialize (
   }
 
   ApplyVariables ();
+
+  InstallWiFiNVRAM ();
 
   Status = InstallHiiPages ();
   if (Status != EFI_SUCCESS) {

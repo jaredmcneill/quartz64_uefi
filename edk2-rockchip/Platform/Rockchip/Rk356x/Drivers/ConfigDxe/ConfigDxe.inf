@@ -59,6 +59,7 @@
   gEfiEndOfDxeEventGroupGuid
   gEfiAcpiTableGuid
   gEfiAcpi10TableGuid
+  gWiFiNvramVariableGuid
 
 [Protocols]
 
@@ -66,6 +67,7 @@
   gRk356xTokenSpaceGuid.PcdFanGpioBank
   gRk356xTokenSpaceGuid.PcdFanGpioPin
   gRk356xTokenSpaceGuid.PcdFanGpioActiveHigh
+  gRk356xTokenSpaceGuid.PcdWiFiNvram
 
 [Pcd]
   gRk356xTokenSpaceGuid.PcdSystemTableMode
