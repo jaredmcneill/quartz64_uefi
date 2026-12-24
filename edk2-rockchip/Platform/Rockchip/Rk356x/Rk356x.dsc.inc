@@ -561,10 +561,16 @@
   #
   # PCI Support
   #
+  # Boards without a PCIe slot set "DEFINE RK356X_NO_PCIE = TRUE" so the
+  # host bridge driver (which powers up the controller and waits for a
+  # link) is left out.
+  #
+!ifndef $(RK356X_NO_PCIE)
   MdeModulePkg/Bus/Pci/PciHostBridgeDxe/PciHostBridgeDxe.inf
   MdeModulePkg/Bus/Pci/PciBusDxe/PciBusDxe.inf
-  EmbeddedPkg/Drivers/NonCoherentIoMmuDxe/NonCoherentIoMmuDxe.inf
   MdeModulePkg/Bus/Pci/NvmExpressDxe/NvmExpressDxe.inf
+!endif
+  EmbeddedPkg/Drivers/NonCoherentIoMmuDxe/NonCoherentIoMmuDxe.inf
 
   #
   # AHCI Support
