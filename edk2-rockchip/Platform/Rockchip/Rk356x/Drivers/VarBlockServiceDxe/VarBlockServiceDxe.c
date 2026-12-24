@@ -59,7 +59,8 @@ InstallProtocolInterfaces (
                     &gEfiDevicePathProtocolGuid,
                     FvbDevice->DevicePath,
                     &gEdkiiNvVarStoreFormattedGuid,
-                    NULL
+                    NULL,
+                    NULL    /* end of GUID/interface pairs */
                   );
     ASSERT_EFI_ERROR (Status);
   } else if (IsDevicePathEnd (FvbDevice->DevicePath)) {
