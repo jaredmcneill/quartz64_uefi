@@ -96,7 +96,7 @@
   gRk356xTokenSpaceGuid.PcdXhc1Status|0xF
 
   #
-  # Ethernet support (two RTL8211F GbE PHYs on GMAC0 and GMAC1)
+  # Ethernet support (GMAC0 and GMAC1, each with an RTL8211F or a YT8531 PHY)
   #
   gRk356xTokenSpaceGuid.PcdMac0Status|0xF
   gRk356xTokenSpaceGuid.PcdMac1Status|0xF

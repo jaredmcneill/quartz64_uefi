@@ -72,7 +72,7 @@
                                      CLK_GMAC_SRC_SEL | CLK_GMAC_RX_TX_SEL_MASK)
 
 /*
- * Both RTL8211F PHYs are strapped to MDIO address 1.
+ * Both PHYs (RTL8211F, or YT8531 on some boards) are at MDIO address 1.
  */
 #define GMAC_PHY_ADDR           1
 

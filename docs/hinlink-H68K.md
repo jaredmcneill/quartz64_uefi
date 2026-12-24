@@ -1,8 +1,8 @@
 # Hinlink H68K (Seeed LinkStar H68K)
 
-RK3568 board with two 1 GbE ports (GMAC0/GMAC1, RTL8211F PHYs), two 2.5 GbE
-ports (RTL8125B on PCIe), an M.2 PCIe WiFi slot, one USB 3.0 port, two USB 2.0
-ports, microSD and eMMC.
+RK3568 board with two 1 GbE ports (GMAC0/GMAC1 with RTL8211F PHYs, or YT8531
+PHYs on some boards such as the H68K-V2), two 2.5 GbE ports (RTL8125B on PCIe),
+an M.2 PCIe WiFi slot, one USB 3.0 port, two USB 2.0 ports, microSD and eMMC.
 
 ## Building
 
@@ -32,8 +32,8 @@ $ scripts/build-h68k-dtb.sh /path/to/linux
 
 | Port | Controller | UEFI | ACPI | Devicetree alias |
 | --- | --- | --- | --- | --- |
-| 1 GbE | GMAC0 (RTL8211F) | yes | yes | `ethernet0` |
-| 1 GbE | GMAC1 (RTL8211F) | yes | yes | `ethernet1` |
+| 1 GbE (WAN) | GMAC0 | yes | yes | `ethernet0` |
+| 1 GbE | GMAC1 | yes | yes | `ethernet1` |
 | 2.5 GbE "LAN A" | RTL8125B on PCIe3x2 | PCIe only | yes | `ethernet2` |
 | 2.5 GbE "LAN B" | RTL8125B on PCIe3x1 | no | no | `ethernet3` |
 
