@@ -108,7 +108,11 @@ CpuVoltageSet (
     }
 
     Status = CpuVoltageReadReg (VSEL_REG, &OldValue);
-    ASSERT (Status == EFI_SUCCESS);
+    if (Status != EFI_SUCCESS) {
+        /* Without a readable regulator the voltage is unknown: change nothing. */
+        DEBUG ((DEBUG_ERROR, "CpuVoltageSet: regulator read failed: %r\n", Status));
+        return Status;
+    }
 
     CurUVol = (OldValue & VSEL_NSEL_MASK) * VOLTAGE_STEP + VOLTAGE_BASE;
     DEBUG ((DEBUG_INFO, "CpuVoltageSet: %u uV -> %u uV\n", CurUVol, NewUVol));
@@ -120,6 +124,10 @@ CpuVoltageSet (
     Value = OldValue & ~VSEL_NSEL_MASK;
     Value |= (NewUVol - VOLTAGE_BASE) / VOLTAGE_STEP;
     Status = CpuVoltageWriteReg (VSEL_REG, Value);
+    if (Status != EFI_SUCCESS) {
+        DEBUG ((DEBUG_ERROR, "CpuVoltageSet: regulator write failed: %r\n", Status));
+        return Status;
+    }
 
     if (RAMP_DELAY) {
         if (CurUVol > NewUVol) {

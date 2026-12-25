@@ -376,10 +376,17 @@ ApplyVariables (
   if (SpeedHz != 0) {
     if (CurSpeedHz < SpeedHz) {
       Status = CpuVoltageSet (SpeedHz);
+      if (EFI_ERROR (Status)) {
+        /* Never raise the clock without first raising the voltage. */
+        DEBUG ((DEBUG_ERROR, "CPU voltage not set (%r), keeping %luHz\n", Status, CurSpeedHz));
+        SpeedHz = 0;
+      }
     }
-    SetCpuSpeed (SpeedHz);
-    if (CurSpeedHz > SpeedHz) {
-      Status = CpuVoltageSet (SpeedHz);
+    if (SpeedHz != 0) {
+      SetCpuSpeed (SpeedHz);
+      if (CurSpeedHz > SpeedHz) {
+        Status = CpuVoltageSet (SpeedHz);
+      }
     }
   }
 }
