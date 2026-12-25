@@ -15,6 +15,7 @@
 #include <Library/DxeServicesLib.h>
 #include <Library/FdtLib.h>
 #include <Library/MemoryAllocationLib.h>
+#include <Library/OtpLib.h>
 #include <Library/PrintLib.h>
 #include <Library/UefiBootServicesTableLib.h>
 #include <Library/UefiLib.h>
@@ -80,6 +81,101 @@ FixUartSpeed (
   }
   AsciiSPrint (Buf, sizeof (Buf), "serial%u:%lun8", UartIndex, FixedPcdGet64 (PcdUartDefaultBaudRate));
   FdtSetPropString (mFdtImage, Node, "stdout-path", Buf);
+
+  return EFI_SUCCESS;
+}
+
+/*
+ * Give every Ethernet controller referenced by /aliases/ethernetN a stable,
+ * unique MAC address derived from the SoC OTP, in the same way U-Boot fills
+ * in local-mac-address. ethernet0/ethernet1 get exactly the addresses that
+ * GmacPlatformDxe uses for the first/second GMAC (last octet even/odd);
+ * higher indices additionally flip bits 1-2 of the last octet.
+ *
+ * This matters for controllers without a factory programmed address, like
+ * the RTL8125B NICs on the Hinlink H68K, and keeps the GMAC addresses the
+ * same in UEFI and in devicetree OSes.
+ */
+STATIC
+EFI_STATUS
+FixEthernetMacAddresses (
+  VOID
+  )
+{
+  INTN        Aliases;
+  INTN        Node;
+  CONST CHAR8 *Prop;
+  INT32       PropLen;
+  CHAR8       Path[128];
+  CHAR8       Name[16];
+  UINT32      MacLo;
+  UINT32      MacHi;
+  UINT8       Base[6];
+  UINT8       Mac[6];
+  UINT32      Index;
+  INT32       Retval;
+
+  if (FdtPathOffset (mFdtImage, "/aliases") < 0) {
+    return EFI_SUCCESS;
+  }
+
+  OtpGetMacAddress (&MacLo, &MacHi);
+  Base[0] = MacLo & 0xFF;
+  Base[1] = (MacLo >> 8) & 0xFF;
+  Base[2] = (MacLo >> 16) & 0xFF;
+  Base[3] = (MacLo >> 24) & 0xFF;
+  Base[4] = MacHi & 0xFF;
+  Base[5] = (MacHi >> 8) & 0xFF;
+
+  for (Index = 0; Index < 8; Index++) {
+    //
+    // Adding a property can move other nodes and properties in the blob,
+    // so look up /aliases again and copy the path out of it every time.
+    //
+    Aliases = FdtPathOffset (mFdtImage, "/aliases");
+    if (Aliases < 0) {
+      break;
+    }
+
+    AsciiSPrint (Name, sizeof (Name), "ethernet%u", Index);
+    Prop = FdtGetProp (mFdtImage, Aliases, Name, &PropLen);
+    if ((Prop == NULL) || (PropLen <= 0) || (PropLen > (INT32)sizeof (Path)) ||
+        (Prop[PropLen - 1] != '\0'))
+    {
+      continue;
+    }
+
+    CopyMem (Path, Prop, PropLen);
+
+    Node = FdtPathOffset (mFdtImage, Path);
+    if (Node < 0) {
+      DEBUG ((DEBUG_WARN, "FDT: %a -> %a not found\n", Name, Path));
+      continue;
+    }
+
+    CopyMem (Mac, Base, sizeof (Mac));
+    Mac[5] = (Mac[5] & ~1U) | (Index & 1U);
+    Mac[5] ^= (Index & ~1U);
+
+    Retval = FdtSetProp (mFdtImage, Node, "local-mac-address", Mac, sizeof (Mac));
+    if (Retval != 0) {
+      DEBUG ((DEBUG_ERROR, "FDT: failed to set MAC address of %a: %d\n", Path, Retval));
+      continue;
+    }
+
+    DEBUG ((
+      DEBUG_INFO,
+      "FDT: %a (%a) MAC address %02X:%02X:%02X:%02X:%02X:%02X\n",
+      Name,
+      Path,
+      Mac[0],
+      Mac[1],
+      Mac[2],
+      Mac[3],
+      Mac[4],
+      Mac[5]
+      ));
+  }
 
   return EFI_SUCCESS;
 }
@@ -181,6 +277,13 @@ FdtDxeInitialize (
   Status = FixUartSpeed ();
   if (EFI_ERROR (Status)) {
     Print (L"Failed to fix UART speed: %r\n", Status);
+  }
+
+  if (FixedPcdGetBool (PcdFdtFixupEthernetMac)) {
+    Status = FixEthernetMacAddresses ();
+    if (EFI_ERROR (Status)) {
+      Print (L"Failed to set Ethernet MAC addresses: %r\n", Status);
+    }
   }
 
 #ifdef QUARTZ64

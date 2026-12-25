@@ -7,6 +7,7 @@ This repository contains a port of Tianocore EDK II to various Rockchip RK356x b
 * [Firefly ROC-RK3568-PC](https://en.t-firefly.com/product/industry/rocrk3568pc.html) / [StationPC Station P2](https://www.stationpc.com/product/stationp2)
 * [Radxa ROCK3 Computing Module](https://wiki.radxa.com/Rock3/CM3)
 * [Hardkernel ODROID-M1S](https://wiki.odroid.com/odroid-m1s/odroid-m1s)
+* [Hinlink H68K](https://www.seeedstudio.com/LinkStar-H68K-1432-p-5501.html) (Seeed LinkStar H68K)
 
 ## Building an SD card / eMMC image
 
@@ -24,6 +25,7 @@ In order to have the board booting in UEFI, the firmware has to be located in on
 ### Board specific installation guides
 
 * [Firefly ROC-RK3566-PC and ROC-RK3568-PC, StationPC Station M2 and P2](docs/firefly-ROC-RK356x-PC.md)
+* [Hinlink H68K](docs/hinlink-H68K.md)
 
 ## Running
 

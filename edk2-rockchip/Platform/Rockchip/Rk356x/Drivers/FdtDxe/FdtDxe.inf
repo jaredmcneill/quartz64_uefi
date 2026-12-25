@@ -27,11 +27,13 @@
 
 [LibraryClasses]
   BaseLib
+  BaseMemoryLib
   FdtLib
   DebugLib
   PrintLib
   DxeServicesLib
   MemoryAllocationLib
+  OtpLib
   UefiBootServicesTableLib
   UefiDriverEntryPoint
 
@@ -48,6 +50,7 @@
   gRk356xTokenSpaceGuid.PcdFdtBaseAddress
   gEfiMdePkgTokenSpaceGuid.PcdUartDefaultBaudRate
   gEfiMdeModulePkgTokenSpaceGuid.PcdSerialRegisterBase
+  gRk356xTokenSpaceGuid.PcdFdtFixupEthernetMac
 
 [Pcd]
   gRk356xTokenSpaceGuid.PcdSystemTableMode

@@ -121,6 +121,10 @@ for board in ${RKUEFIBOARDS}; do
 		build_uefi HardKernel Odroid-M1S
 		build_fit Odroid-M1S rk3566-hardkernel-odroid-m1s
 		;;
+	H68K)
+		build_uefi Hinlink H68K
+		build_fit H68K rk3568-hinlink-h68k
+		;;
 	*)
 		echo "Unknown board ${board}"
 		exit 1
