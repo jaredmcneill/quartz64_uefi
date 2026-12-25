@@ -39,9 +39,4 @@ jobs:
           body_path: CHANGELOG.md
           draft: false
           prerelease: false
-          files: |
-            ./QUARTZ64_EFI.img.gz
-            ./SOQUARTZ_EFI.img.gz
-            ./PINETAB2_EFI.img.gz
-            ./ROC-RK3566-PC_EFI.img.gz
-            ./ROC-RK3568-PC_EFI.img.gz
+          files: ./*_EFI.img.gz
