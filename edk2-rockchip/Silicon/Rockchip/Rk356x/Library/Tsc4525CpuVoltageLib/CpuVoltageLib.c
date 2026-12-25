@@ -26,6 +26,7 @@
 #define VOLTAGE_BASE            FixedPcdGet32 (PcdCpuVoltageUVolBase)
 #define VOLTAGE_STEP            FixedPcdGet32 (PcdCpuVoltageUVolStep)
 #define RAMP_DELAY              FixedPcdGet32 (PcdCpuVoltageRampDelay)
+#define VOLTAGE_MIN             FixedPcdGet32 (PcdCpuVoltageUVolMin)
 
 #define ID1_REG                 0x03
 #define  ID1_VENDOR_SHIFT       5
@@ -82,7 +83,7 @@ CpuVoltageHzToUVol (
 {
     for (UINTN Index = 0; mCpuVoltageOpp[Index].Hz; Index++) {
         if (Hz <= mCpuVoltageOpp[Index].Hz) {
-            *UVol = mCpuVoltageOpp[Index].UVol;
+            *UVol = MAX (mCpuVoltageOpp[Index].UVol, VOLTAGE_MIN);
             return EFI_SUCCESS;
         }
     }

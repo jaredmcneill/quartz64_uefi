@@ -43,5 +43,6 @@
   gRk356xTokenSpaceGuid.PcdCpuVoltageUVolBase
   gRk356xTokenSpaceGuid.PcdCpuVoltageUVolStep
   gRk356xTokenSpaceGuid.PcdCpuVoltageRampDelay
+  gRk356xTokenSpaceGuid.PcdCpuVoltageUVolMin
 
 [Guids]
