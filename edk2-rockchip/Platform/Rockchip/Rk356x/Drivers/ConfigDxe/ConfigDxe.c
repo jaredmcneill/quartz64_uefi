@@ -37,6 +37,7 @@
 #define FAN_GPIO_ENABLE_VALUE     FixedPcdGetBool (PcdFanGpioActiveHigh)
 #define WIFI_NVRAM                FixedPcdGetPtr (PcdWiFiNvram)
 #define WIFI_NVRAM_VARNAME        L"nvram"
+#define CPU_MAX_CLOCK_HZ          ((UINT64)FixedPcdGet32 (PcdCpuMaxClockMhz) * FREQ_1_MHZ)
 
 extern UINT8 ConfigDxeHiiBin[];
 extern UINT8 ConfigDxeStrings[];
@@ -176,6 +177,23 @@ GetMinMaxCpuSpeed (
   }
 
   *Speed = ClockRate[MinSpeed ? 0 : TotalRates - 1].DiscreteRate.Rate;
+
+  if (!MinSpeed && CPU_MAX_CLOCK_HZ != 0) {
+    /*
+     * Some SoC variants (e.g. RK3566T) are not rated for the highest
+     * rate offered by TF-A. Pick the fastest rate within the board limit.
+     */
+    *Speed = ClockRate[0].DiscreteRate.Rate;
+    for (UINTN x = 0; x < TotalRates; x++) {
+      if (ClockRate[x].DiscreteRate.Rate <= CPU_MAX_CLOCK_HZ &&
+          ClockRate[x].DiscreteRate.Rate > *Speed) {
+        *Speed = ClockRate[x].DiscreteRate.Rate;
+      }
+    }
+    DEBUG ((DEBUG_INFO, "SCMI: clock %u: Board limit %luHz, max rate %luHz\n",
+            ClockId, CPU_MAX_CLOCK_HZ, *Speed));
+  }
+
   FreePool (ClockRate);
 
   return EFI_SUCCESS;
@@ -365,6 +383,13 @@ ApplyVariables (
     break;
   case CPUCLOCK_CUSTOM:
     SpeedHz = (UINT64)CustomCpuClock * FREQ_1_MHZ;
+    if (CPU_MAX_CLOCK_HZ != 0 && SpeedHz > CPU_MAX_CLOCK_HZ) {
+      DEBUG ((DEBUG_WARN, "CPU clock %luHz exceeds board limit, clamping\n", SpeedHz));
+      Status = GetMinMaxCpuSpeed (FALSE, &SpeedHz);
+      if (EFI_ERROR (Status)) {
+        SpeedHz = 0;
+      }
+    }
     break;
   }
 

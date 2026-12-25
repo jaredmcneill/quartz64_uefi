@@ -68,6 +68,7 @@
   gRk356xTokenSpaceGuid.PcdFanGpioPin
   gRk356xTokenSpaceGuid.PcdFanGpioActiveHigh
   gRk356xTokenSpaceGuid.PcdWiFiNvram
+  gRk356xTokenSpaceGuid.PcdCpuMaxClockMhz
 
 [Pcd]
   gRk356xTokenSpaceGuid.PcdSystemTableMode

@@ -58,6 +58,8 @@
   gRk356xTokenSpaceGuid.PcdFanGpioPin|0xFF|UINT8|0x00003002
   gRk356xTokenSpaceGuid.PcdFanGpioActiveHigh|TRUE|BOOLEAN|0x00003003
   gRk356xTokenSpaceGuid.PcdWiFiNvram|NULL|VOID*|0x77696669
+  # Highest CPU clock (MHz) the firmware may select. 0 means no limit.
+  gRk356xTokenSpaceGuid.PcdCpuMaxClockMhz|0|UINT32|0x00003005
 
 [PcdsFixedAtBuild, PcdsPatchableInModule, PcdsDynamic, PcdsDynamicEx]
   gRk356xTokenSpaceGuid.PcdPlatformResetDelay|0|UINT32|0x00004000

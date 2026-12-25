@@ -137,9 +137,9 @@ BoardInitPmic (
   PmicWrite (PMIC_LDO4_ON_VSEL, 0x6c);  /* 3.3V - vccio_acodec */
   /* Skip LDO5 for now; 1.8V/3.3V - vccio_sd */
   PmicWrite (PMIC_LDO6_ON_VSEL, 0x6c);  /* 3.3V - vcc3v3_pmu */
-  PmicWrite (PMIC_LDO7_ON_VSEL, 0x30);  /* 1.8V - vcca_1v8 */
-  PmicWrite (PMIC_LDO8_ON_VSEL, 0x30);  /* 1.8V - vcca1v8_dvp */
-  PmicWrite (PMIC_LDO9_ON_VSEL, 0x58);  /* 2.8V - vcca2v8_dvp */
+  PmicWrite (PMIC_LDO7_ON_VSEL, 0x30);  /* 1.8V - vcc_1v8_p */
+  PmicWrite (PMIC_LDO8_ON_VSEL, 0x30);  /* 1.8V - vcc1v8_dvp */
+  PmicWrite (PMIC_LDO9_ON_VSEL, 0x58);  /* 2.8V - vcc2v8_dvp */
 
   PmicWrite (PMIC_POWER_EN1, 0xff); /* LDO1, LDO2, LDO3, LDO4 */
   PmicWrite (PMIC_POWER_EN2, 0xee); /* LDO6, LDO7, LDO8 */
@@ -155,14 +155,15 @@ BoardInitDriverEntryPoint (
 {
   DEBUG ((DEBUG_INFO, "BOARD: BoardInitDriverEntryPoint() called\n"));
 
-  SocSetDomainVoltage (PMUIO2, VCC_1V8);  /* VCCA1V8_PMU */
-  SocSetDomainVoltage (VCCIO1, VCC_3V3);  /* VCCIO_ACODEC (PCIe) */
-  SocSetDomainVoltage (VCCIO2, VCC_1V8);  /* VCCIO_FLASH */
-  SocSetDomainVoltage (VCCIO3, VCC_3V3);  /* VCCIO_SD */
-  SocSetDomainVoltage (VCCIO4, VCC_1V8);
-  SocSetDomainVoltage (VCCIO5, VCC_1V8);
-  SocSetDomainVoltage (VCCIO6, VCC_1V8);
-  SocSetDomainVoltage (VCCIO7, VCC_3V3);
+  /* IO domain supplies, see pmu_io_domains in rk3566-radxa-zero-3.dtsi */
+  SocSetDomainVoltage (PMUIO2, VCC_1V8);  /* vcca1v8_pmu */
+  SocSetDomainVoltage (VCCIO1, VCC_3V3);  /* vccio_acodec */
+  SocSetDomainVoltage (VCCIO2, VCC_1V8);  /* vcc_1v8 */
+  SocSetDomainVoltage (VCCIO3, VCC_3V3);  /* vccio_sd */
+  SocSetDomainVoltage (VCCIO4, VCC_1V8);  /* vcc_1v8 */
+  SocSetDomainVoltage (VCCIO5, VCC_3V3);  /* vcc_3v3 */
+  SocSetDomainVoltage (VCCIO6, VCC_3V3);  /* vcc_3v3 */
+  SocSetDomainVoltage (VCCIO7, VCC_3V3);  /* vcc_3v3 */
 
   BoardInitPmic ();
 
@@ -175,15 +176,15 @@ BoardInitDriverEntryPoint (
                ((CORE_PVTPLL_RING_LENGTH_SEL_MASK | CORE_PVTPLL_OSC_EN | CORE_PVTPLL_START) << 16) |
                (5U << CORE_PVTPLL_RING_LENGTH_SEL_SHIFT) | CORE_PVTPLL_OSC_EN | CORE_PVTPLL_START);
 
-  /* Configure MULTI-PHY 0 and 1 for USB3 mode */
+  /* Configure MULTI-PHY 0 and 1 for USB3 mode (combphy1 feeds the USB 3.0 host port) */
   MultiPhySetMode (0, MULTIPHY_MODE_USB3);
   MultiPhySetMode (1, MULTIPHY_MODE_USB3);
 
-  /* Set GPIO4 PC4 and PC5 (USB_HOST_PWREN) output high to power USB ports */
-  GpioPinSetDirection (4, GPIO_PIN_PC4, GPIO_PIN_OUTPUT);
-  GpioPinWrite (4, GPIO_PIN_PC4, TRUE);
-  GpioPinSetDirection (4, GPIO_PIN_PC5, GPIO_PIN_OUTPUT);
-  GpioPinWrite (4, GPIO_PIN_PC5, TRUE);
+  /*
+   * USB VBUS on this board is not GPIO controlled, so there is nothing
+   * else to switch on here. GPIO4_C3/C4/C5 are free pins (C3 and C5 are
+   * on the 40-pin header) and must be left alone.
+   */
 
   return EFI_SUCCESS;
 }
