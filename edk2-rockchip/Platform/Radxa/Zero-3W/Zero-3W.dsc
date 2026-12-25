@@ -29,6 +29,11 @@
   #
   DEFINE DEBUG_PRINT_ERROR_LEVEL = 0x8000004F
 
+  #
+  # This board has no PCIe controller wired up.
+  #
+  DEFINE RK356X_NO_PCIE          = TRUE
+
 !include MdePkg/MdeLibs.dsc.inc
 !include ../../Rockchip/Rk356x/Rk356x.dsc.inc
 
@@ -44,26 +49,33 @@
   gRk356xTokenSpaceGuid.PcdCpuName|"Rockchip RK3566 (Cortex-A55)"
   gRk356xTokenSpaceGuid.PcdPlatformVendorName|"Radxa"
   gRk356xTokenSpaceGuid.PcdFamilyName|"Zero3"
-  gRk356xTokenSpaceGuid.PcdProductUrl|"http://radxa.com/products/zeros/zero3w/"
-  gRk356xTokenSpaceGuid.PcdMemoryVendorName|"Micron"
+  gRk356xTokenSpaceGuid.PcdProductUrl|"https://radxa.com/products/zeros/zero3w/"
+  gRk356xTokenSpaceGuid.PcdMemoryVendorName|"Unknown"
 
   #
   # USB support
   #
-  gRk356xTokenSpaceGuid.PcdOhc0Status|0xF
-  gRk356xTokenSpaceGuid.PcdOhc1Status|0xF
-  gRk356xTokenSpaceGuid.PcdEhc0Status|0xF
-  gRk356xTokenSpaceGuid.PcdEhc1Status|0xF
+  # USB-C OTG (USB 2.0): usb_host0_xhci on usb2phy0_otg
+  # USB-C host (USB 3.0): usb_host1_xhci on usb2phy0_host + combphy1
+  # The EHCI/OHCI controllers sit on usb2phy1, which is not wired up.
+  #
+  gRk356xTokenSpaceGuid.PcdOhc0Status|0x0
+  gRk356xTokenSpaceGuid.PcdOhc1Status|0x0
+  gRk356xTokenSpaceGuid.PcdEhc0Status|0x0
+  gRk356xTokenSpaceGuid.PcdEhc1Status|0x0
   gRk356xTokenSpaceGuid.PcdXhc0Status|0xF
   gRk356xTokenSpaceGuid.PcdXhc1Status|0xF
 
   #
-  # SATA support
+  # No SATA and no PCIe on this board. Combphy1 is used by the USB 3.0
+  # host port and combphy2 is not connected.
   #
-  gRk356xTokenSpaceGuid.PcdSata1Status|0xF
+  gRk356xTokenSpaceGuid.PcdSata1Status|0x0
 
   #
-  # PCI support
+  # PCI address windows, kept at the common RK3566 values. The PCIe host
+  # bridge driver itself is left out (RK356X_NO_PCIE), so no PCIe reset or
+  # power GPIOs are configured.
   #
   gEfiMdePkgTokenSpaceGuid.PcdPciExpressBaseAddress|0x0000000300000000
   gArmTokenSpaceGuid.PcdPciBusMin|0
@@ -75,18 +87,30 @@
   gArmTokenSpaceGuid.PcdPciIoBase|0x0000
   gArmTokenSpaceGuid.PcdPciIoSize|0x10000
   gEmbeddedTokenSpaceGuid.PcdPrePiCpuIoSize|34
-
   gEfiMdePkgTokenSpaceGuid.PcdPciIoTranslation|0x000000033FFF0000
-  gRk356xTokenSpaceGuid.PcdPcieResetGpioBank|1
-  gRk356xTokenSpaceGuid.PcdPcieResetGpioPin|10
-  gRk356xTokenSpaceGuid.PcdPciePowerGpioBank|4
-  gRk356xTokenSpaceGuid.PcdPciePowerGpioPin|19
 
   #
-  # This board has inverted polarity for the PWREN pin on the SD card slot
+  # The microSD slot is powered from the always-on vcc3v3_sys rail; the
+  # SDMMC0_PWREN pin is not used.
   #
-  gRk356xTokenSpaceGuid.PcdMshcDxePwrEnUsed|TRUE
-  gRk356xTokenSpaceGuid.PcdMshcDxePwrEnInverted|TRUE
+  gRk356xTokenSpaceGuid.PcdMshcDxePwrEnUsed|FALSE
+
+  #
+  # Rockchip RK8600 CPU regulator (FAN53555 compatible) on I2C0.
+  # VSEL0 is the normal-mode register (fcs,suspend-voltage-selector = <1>).
+  #
+  gRk356xTokenSpaceGuid.PcdCpuVoltageI2cAddr|0x40
+  gRk356xTokenSpaceGuid.PcdCpuVoltageVselReg|0x0
+  gRk356xTokenSpaceGuid.PcdCpuVoltageUVolBase|712500
+  gRk356xTokenSpaceGuid.PcdCpuVoltageUVolStep|12500
+  # Mainline rk3566t.dtsi runs 1416 MHz at 1.025 V. The shared OPP table
+  # (0.900 V at 1416 MHz) is suspected of causing memory corruption here.
+  gRk356xTokenSpaceGuid.PcdCpuVoltageUVolMin|1025000
+
+  #
+  # The ZERO 3 boards use the RK3566T, which is limited to 1416 MHz.
+  #
+  gRk356xTokenSpaceGuid.PcdCpuMaxClockMhz|1416
 
 [PcdsDynamicHii.common.DEFAULT]
   #

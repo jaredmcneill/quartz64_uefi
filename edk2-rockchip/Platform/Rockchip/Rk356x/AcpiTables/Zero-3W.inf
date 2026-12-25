@@ -22,7 +22,6 @@
   Fadt.aslc
   Gtdt.aslc
   Madt.aslc
-  Mcfg.aslc
   Spcr.aslc
 
 [Packages]
@@ -69,8 +68,6 @@
   gRk356xTokenSpaceGuid.PcdMshc2Status
   gRk356xTokenSpaceGuid.PcdMshc2SdioIrq
   gRk356xTokenSpaceGuid.PcdMshc2NonRemovable
-  
-  gEfiMdePkgTokenSpaceGuid.PcdPciExpressBaseAddress
 
 [BuildOptions]
   GCC:*_*_*_ASL_FLAGS       = -vw3133 -vw3150
